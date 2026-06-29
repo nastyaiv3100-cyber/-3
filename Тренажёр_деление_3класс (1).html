@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажёр деления</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-1: #efeaff;
+    --bg-2: #e3fbf2;
+    --ink: #2c2350;
+    --ink-soft: #6b5f95;
+    --violet: #7c5cfc;
+    --violet-deep: #5b3df0;
+    --teal: #1fb997;
+    --coral: #ff6b6b;
+    --gold: #ffc93c;
+    --card: #ffffff;
+    --card-line: #ece7fb;
+  }
+  *{ box-sizing: border-box; }
+  body{
+    margin:0;
+    font-family:'Nunito', sans-serif;
+    background: radial-gradient(circle at 15% 0%, var(--bg-2), transparent 55%),
+                radial-gradient(circle at 85% 100%, #fff0e0, transparent 55%),
+                var(--bg-1);
+    color: var(--ink);
+    min-height: 100vh;
+    display:flex;
+    justify-content:center;
+    padding: 28px 14px 40px;
+  }
+  .wrap{ width:100%; max-width: 460px; }
+
+  .topbar{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom: 18px;
+  }
+  .wand{
+    width:46px; height:46px; flex-shrink:0;
+  }
+  .titles h1{
+    font-family:'Baloo 2', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0;
+    color: var(--violet-deep);
+    letter-spacing: 0.2px;
+  }
+  .titles p{
+    margin: 2px 0 0;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  .tabs{
+    display:flex;
+    gap:8px;
+    margin-bottom: 18px;
+  }
+  .tab{
+    flex:1;
+    border: none;
+    background: #ffffffb0;
+    color: var(--ink-soft);
+    font-family:'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 12.5px;
+    padding: 10px 6px;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all .15s ease;
+    border: 2px solid transparent;
+    text-align:center;
+    line-height: 1.25;
+  }
+  .tab:hover{ background:#ffffff; }
+  .tab.active{
+    background: var(--violet);
+    color: #fff;
+    box-shadow: 0 6px 14px -6px rgba(124,92,252,.65);
+  }
+  .tab:focus-visible, .check-btn:focus-visible, .next-btn:focus-visible, input:focus-visible{
+    outline: 3px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  .card{
+    background: var(--card);
+    border-radius: 26px;
+    border: 1px solid var(--card-line);
+    box-shadow: 0 18px 40px -20px rgba(91,61,240,.35);
+    padding: 24px 22px 22px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .gemrow{
+    display:flex;
+    justify-content:center;
+    gap: 9px;
+    margin-bottom: 18px;
+  }
+  .gem{
+    width: 20px; height: 20px;
+    transform: rotate(45deg);
+    border-radius: 4px;
+    background: #ece7fb;
+    transition: all .25s ease;
+  }
+  .gem.lit{
+    background: linear-gradient(135deg, var(--gold), #ff9f3c);
+    box-shadow: 0 0 12px rgba(255,201,60,.85);
+  }
+  .gem.shatter{
+    animation: shatter .4s ease forwards;
+  }
+  @keyframes shatter{
+    0%{ transform: rotate(45deg) scale(1); }
+    50%{ transform: rotate(45deg) scale(1.3); background:#ffb3b3; }
+    100%{ transform: rotate(45deg) scale(0.6); opacity:.4; }
+  }
+
+  .problem-label{
+    text-align:center;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--teal);
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    margin-bottom: 6px;
+  }
+
+  .problem{
+    font-family:'Baloo 2', sans-serif;
+    font-size: 44px;
+    font-weight: 700;
+    text-align:center;
+    color: var(--ink);
+    margin: 4px 0 22px;
+    letter-spacing: 1px;
+  }
+
+  .answer-row{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .field{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap: 4px;
+  }
+  .field label{
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+  .field input{
+    width: 86px;
+    height: 56px;
+    font-family:'Baloo 2', sans-serif;
+    font-size: 26px;
+    text-align:center;
+    border-radius: 14px;
+    border: 2.5px solid var(--card-line);
+    background: #faf9ff;
+    color: var(--ink);
+    transition: border-color .15s ease;
+  }
+  .field input:focus{ border-color: var(--violet); background:#fff; }
+  .field.remfield input{ width: 70px; }
+  .plus-sep{
+    font-family:'Baloo 2', sans-serif;
+    font-size: 22px;
+    color: var(--ink-soft);
+    padding-top: 18px;
+  }
+
+  .feedback{
+    min-height: 30px;
+    text-align:center;
+    font-weight: 800;
+    font-size: 15.5px;
+    margin-bottom: 14px;
+    transition: opacity .15s ease;
+  }
+  .feedback.correct{ color: var(--teal); }
+  .feedback.wrong{ color: var(--coral); }
+
+  .btn-row{ display:flex; gap:10px; }
+  .check-btn, .next-btn{
+    flex:1;
+    border:none;
+    border-radius: 16px;
+    padding: 14px 0;
+    font-family:'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 15.5px;
+    cursor:pointer;
+    color:#fff;
+    transition: transform .1s ease, opacity .15s ease;
+  }
+  .check-btn{ background: linear-gradient(135deg, var(--violet), var(--violet-deep)); }
+  .next-btn{ background: linear-gradient(135deg, var(--teal), #0f9b7e); }
+  .check-btn:active, .next-btn:active{ transform: scale(0.97); }
+  .hidden{ display:none !important; }
+
+  .stats{
+    display:flex;
+    justify-content: space-between;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1.5px dashed var(--card-line);
+  }
+  .stat{
+    text-align:center;
+    flex:1;
+  }
+  .stat .num{
+    font-family:'Baloo 2', sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--violet-deep);
+  }
+  .stat .lbl{
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    margin-top: 1px;
+  }
+
+  .confetti{
+    position: fixed;
+    top: -10px;
+    width: 8px; height: 14px;
+    border-radius: 2px;
+    z-index: 99;
+    pointer-events:none;
+    animation: fall linear forwards;
+  }
+  @keyframes fall{
+    to{ transform: translateY(105vh) rotate(360deg); opacity: 0.2; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .gem, .confetti{ animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <svg class="wand" viewBox="0 0 48 48" fill="none">
+      <circle cx="24" cy="24" r="23" fill="#fff" stroke="#ece7fb" stroke-width="2"/>
+      <path d="M14 34 L30 18" stroke="#7c5cfc" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M30 18 L34 14" stroke="#ffc93c" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="35" cy="13" r="2.4" fill="#ffc93c"/>
+      <circle cx="13" cy="20" r="1.6" fill="#1fb997"/>
+      <circle cx="38" cy="22" r="1.6" fill="#ff6b6b"/>
+    </svg>
+    <div class="titles">
+      <h1>Мастерская деления</h1>
+      <p>тренажёр · 3 класс</p>
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Режим тренировки">
+    <button class="tab active" data-mode="remainder">С<br>остатком</button>
+    <button class="tab" data-mode="round">Круглые<br>числа</button>
+    <button class="tab" data-mode="mixed">Все<br>вместе</button>
+  </div>
+
+  <div class="card">
+    <div class="gemrow" id="gemrow" aria-hidden="true"></div>
+
+    <div class="problem-label" id="problemLabel">Раздели</div>
+    <div class="problem" id="problemText">— : —</div>
+
+    <div class="answer-row" id="answerRow"></div>
+
+    <div class="feedback" id="feedback" role="status"></div>
+
+    <div class="btn-row">
+      <button class="check-btn" id="checkBtn">Проверить</button>
+      <button class="next-btn hidden" id="nextBtn">Дальше →</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="num" id="statCorrect">0</div><div class="lbl">Верно</div></div>
+      <div class="stat"><div class="num" id="statTotal">0</div><div class="lbl">Всего</div></div>
+      <div class="stat"><div class="num" id="statAcc">—</div><div class="lbl">Точность</div></div>
+      <div class="stat"><div class="num" id="statBest">0</div><div class="lbl">Лучшая серия</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  let mode = 'remainder';
+  let current = null;
+  let stats = { correct:0, total:0, streak:0, best:0 };
+  let answered = false;
+
+  const tabs = document.querySelectorAll('.tab');
+  const gemrow = document.getElementById('gemrow');
+  const problemLabel = document.getElementById('problemLabel');
+  const problemText = document.getElementById('problemText');
+  const answerRow = document.getElementById('answerRow');
+  const feedback = document.getElementById('feedback');
+  const checkBtn = document.getElementById('checkBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const statCorrect = document.getElementById('statCorrect');
+  const statTotal = document.getElementById('statTotal');
+  const statAcc = document.getElementById('statAcc');
+  const statBest = document.getElementById('statBest');
+
+  const GEM_COUNT = 5;
+  for(let i=0;i<GEM_COUNT;i++){
+    const g = document.createElement('div');
+    g.className = 'gem';
+    gemrow.appendChild(g);
+  }
+
+  function randInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+
+  function genRemainder(){
+    const divisor = randInt(2,9);
+    let quotient = randInt(2,9);
+    let remainder = randInt(1, divisor-1);
+    let dividend = divisor*quotient + remainder;
+    if(dividend > 99){
+      quotient = randInt(2, Math.max(2, Math.floor((99-remainder)/divisor)));
+      dividend = divisor*quotient + remainder;
+    }
+    return { kind:'remainder', divisor, quotient, remainder, dividend };
+  }
+
+  function genCancelZero(){
+    const result = randInt(2,9);
+    const opts = [20,30,40,50,60,70,80,90,200,300,400,500,600,700,800,900];
+    const divisor = opts[randInt(0,opts.length-1)];
+    const dividend = result*divisor;
+    return { kind:'round', divisor, quotient:result, dividend };
+  }
+
+  function genDividendZero(){
+    const divisor = randInt(2,9);
+    const opts = [10,20,30,40,50,60,70,80,90,100,200,300];
+    let quotient = opts[randInt(0,opts.length-1)];
+    let dividend = divisor*quotient;
+    let tries = 0;
+    while(dividend > 999 && tries < 10){
+      quotient = opts[randInt(0,7)];
+      dividend = divisor*quotient;
+      tries++;
+    }
+    return { kind:'round', divisor, quotient, dividend };
+  }
+
+  function genRound(){
+    return Math.random() < 0.5 ? genCancelZero() : genDividendZero();
+  }
+
+  function generate(){
+    if(mode === 'remainder') return genRemainder();
+    if(mode === 'round') return genRound();
+    return Math.random() < 0.5 ? genRemainder() : genRound();
+  }
+
+  function renderProblem(){
+    current = generate();
+    answered = false;
+    problemText.textContent = current.dividend + ' : ' + current.divisor;
+    problemLabel.textContent = current.kind === 'remainder' ? 'Раздели с остатком' : 'Раздели';
+
+    answerRow.innerHTML = '';
+    if(current.kind === 'remainder'){
+      answerRow.innerHTML =
+        '<div class="field"><label for="qInput">ответ</label><input id="qInput" inputmode="numeric" autocomplete="off" maxlength="3"></div>' +
+        '<div class="plus-sep">ост.</div>' +
+        '<div class="field remfield"><label for="rInput">остаток</label><input id="rInput" inputmode="numeric" autocomplete="off" maxlength="2"></div>';
+    } else {
+      answerRow.innerHTML =
+        '<div class="field"><label for="qInput">ответ</label><input id="qInput" inputmode="numeric" autocomplete="off" maxlength="4"></div>';
+    }
+
+    feedback.textContent = '';
+    feedback.className = 'feedback';
+    checkBtn.classList.remove('hidden');
+    nextBtn.classList.add('hidden');
+
+    const qInput = document.getElementById('qInput');
+    qInput.focus();
+    qInput.addEventListener('keydown', handleEnter);
+    const rInput = document.getElementById('rInput');
+    if(rInput) rInput.addEventListener('keydown', handleEnter);
+  }
+
+  function handleEnter(e){
+    if(e.key === 'Enter'){
+      if(!answered) checkAnswer();
+      else renderProblem();
+    }
+  }
+
+  function setGems(){
+    const gems = gemrow.querySelectorAll('.gem');
+    gems.forEach((g, i) => {
+      g.classList.remove('shatter');
+      if(i < stats.streak % GEM_COUNT || (stats.streak > 0 && stats.streak % GEM_COUNT === 0 && i < GEM_COUNT)){
+        g.classList.add('lit');
+      } else {
+        g.classList.remove('lit');
+      }
+    });
+  }
+
+  function shatterGems(){
+    const gems = gemrow.querySelectorAll('.gem');
+    gems.forEach(g => {
+      if(g.classList.contains('lit')) g.classList.add('shatter');
+      g.classList.remove('lit');
+    });
+  }
+
+  function burstConfetti(){
+    const colors = ['#7c5cfc','#1fb997','#ffc93c','#ff6b6b'];
+    const n = 18;
+    for(let i=0;i<n;i++){
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random()*100 + 'vw';
+      c.style.background = colors[randInt(0,colors.length-1)];
+      c.style.animationDuration = (1.4 + Math.random()*0.8) + 's';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 2400);
+    }
+  }
+
+  function checkAnswer(){
+    const qInput = document.getElementById('qInput');
+    const rInput = document.getElementById('rInput');
+    const qVal = parseInt(qInput.value, 10);
+    let correct;
+
+    if(current.kind === 'remainder'){
+      const rVal = parseInt(rInput.value, 10);
+      correct = (qVal === current.quotient) && (rVal === current.remainder);
+    } else {
+      correct = (qVal === current.quotient);
+    }
+
+    answered = true;
+    stats.total++;
+
+    if(correct){
+      stats.correct++;
+      stats.streak++;
+      if(stats.streak > stats.best) stats.best = stats.streak;
+      feedback.textContent = pickPraise();
+      feedback.className = 'feedback correct';
+      setGems();
+      if(stats.streak > 0 && stats.streak % GEM_COUNT === 0) burstConfetti();
+    } else {
+      stats.streak = 0;
+      const correctText = current.kind === 'remainder'
+        ? current.quotient + ' (ост. ' + current.remainder + ')'
+        : String(current.quotient);
+      feedback.textContent = 'Не совсем. Правильный ответ: ' + correctText;
+      feedback.className = 'feedback wrong';
+      shatterGems();
+    }
+
+    statCorrect.textContent = stats.correct;
+    statTotal.textContent = stats.total;
+    statAcc.textContent = Math.round((stats.correct/stats.total)*100) + '%';
+    statBest.textContent = stats.best;
+
+    checkBtn.classList.add('hidden');
+    nextBtn.classList.remove('hidden');
+    nextBtn.focus();
+  }
+
+  function pickPraise(){
+    const opts = ['Верно!', 'Точно!', 'Отлично!', 'Так держать!', 'Супер!'];
+    return opts[randInt(0,opts.length-1)];
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      mode = tab.dataset.mode;
+      renderProblem();
+    });
+  });
+
+  checkBtn.addEventListener('click', checkAnswer);
+  nextBtn.addEventListener('click', renderProblem);
+
+  renderProblem();
+})();
+</script>
+</body>
+</html>
